@@ -162,6 +162,7 @@ function render() {
   $$('.col').forEach((col, m) => {
     const fx = MODULES[m].effects[state.effects[m]];
     col.style.setProperty('--fx', fx.color);
+    col.style.order = state.order.indexOf(m); // columns follow the signal chain
     col.classList.toggle('off', state.bypassed[m]);
     $('.mod-fx', col).textContent = fx.name;
     $$('.dots i', col).forEach((d, i) => d.classList.toggle('on', i === state.effects[m]));
