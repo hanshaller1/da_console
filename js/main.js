@@ -171,12 +171,6 @@ function render() {
     btn.dataset.pick = pick >= 0 ? pick + 1 : '';
   });
 
-  const order = $('#order');
-  order.innerHTML = state.order.map((m, i) => {
-    const fx = MODULES[m].effects[state.effects[m]];
-    return `${i ? '<span class="arrow">→</span>' : ''}<span class="chip${state.bypassed[m] ? ' off' : ''}" style="--fx:${fx.color}">${MODULES[m].name.slice(0, 4)} · ${fx.name}</span>`;
-  }).join('');
-
   $$('#sources button').forEach((b) => b.classList.toggle('on', b.dataset.src === state.source));
   $$('#calib button').forEach((b) => b.classList.toggle('on', +b.dataset.level === state.calibration));
   $('#calibHint').textContent = `Stufe ${CALIBRATION[state.calibration].label}: ${CALIBRATION[state.calibration].desc}`;
