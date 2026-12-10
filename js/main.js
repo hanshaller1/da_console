@@ -221,7 +221,9 @@ function modDown(m) {
     return;
   }
   const entry = { combo: false, long: false };
-  entry.timer = setTimeout(() => { if (!entry.combo) { entry.long = true; toggleModuleBypass(m); } }, 550);
+  // In FX SETUP every press picks a module, however long it is held: a slow
+  // press used to switch the module off instead and the pick was lost.
+  if (!state.setup) entry.timer = setTimeout(() => { if (!entry.combo && !state.setup) { entry.long = true; toggleModuleBypass(m); } }, 550);
   held.set(m, entry);
   $(`.modbtn[data-m="${m}"]`).classList.add('down');
 }
