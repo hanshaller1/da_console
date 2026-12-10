@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DA CONSOLE – PHASE</title>
+  <style>/* INLINE_STYLES */</style>
+</head>
+<body>
+  <p id="unhosted">DA CONSOLE in PHASE im Send 1 oder 2 laden und „Öffnen“ wählen.</p>
+  <main class="app hosted" hidden>
+    <div class="info" id="info" aria-live="polite">
+      <span class="info-main" id="infoMain">DA CONSOLE</span>
+      <span class="info-sub" id="infoSub"></span>
+    </div>
+    <div class="pedal" id="pedal">
+      <canvas id="art" class="art" aria-hidden="true"></canvas>
+      <div class="pedal-inner">
+        <div class="pedal-head">
+          <span class="wordmark">DA CONSOLE</span>
+          <div class="rack-tools">
+            <button type="button" class="combo" id="shift" aria-pressed="false"><b>A+B</b> Shift</button>
+            <button type="button" class="combo" id="setup" aria-pressed="false"><b>A+D</b> FX Setup</button>
+            <select id="preset" aria-label="Werkspreset laden"><option value="">Werkspreset laden …</option></select>
+          </div>
+        </div>
+        <div class="columns" id="columns"></div>
+        <div class="order" id="order" aria-label="Signalfluss" title="Signalfluss (FX Setup: A+D)"></div>
+        <div class="rack-monitor">
+          <div class="meters" aria-label="Pegel">
+            <div class="meter"><span>IN</span><i id="meterIn"></i></div>
+            <div class="meter"><span>OUT</span><i id="meterOut"></i></div>
+          </div>
+          <canvas id="scope" class="scope" aria-label="Spektrum und Oszilloskop"></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>/* INLINE_SCRIPT */</script>
+</body>
+</html>

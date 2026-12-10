@@ -1,0 +1,11 @@
+{
+  "name": "da-console",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:plugin": "node tools/build-plugin.mjs",
+    "test": "node test/dsp-test.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

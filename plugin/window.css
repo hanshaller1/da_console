@@ -1,0 +1,30 @@
+#unhosted { margin: 18px; }
+.hosted.app { padding: 14px; }
+.hosted .pedal-inner { padding: 18px; }
+.hosted .pedal-head { margin-bottom: 12px; }
+.hosted .rack-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.hosted .rack-tools button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+.hosted .rack-tools select {
+  max-width: 100%; padding: 6px 9px; color: var(--text); font: inherit; font-size: 13px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+}
+.hosted .knob[aria-disabled='true'] { pointer-events: none; opacity: .46; }
+.hosted .rack-monitor {
+  display: grid; grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr);
+  align-items: center; gap: 14px; margin-top: 12px;
+}
+.hosted .scope { height: 72px; }
+@media (max-height: 686px) and (min-width: 650px) {
+  .hosted.app { padding: 9px; }
+  .hosted .info { min-height: 0; padding-block: 6px; margin-bottom: 8px; line-height: 1.2; }
+  .hosted .pedal-inner { padding: 13px; }
+  .hosted .pedal-head { margin-bottom: 9px; }
+  .hosted .col { gap: 8px; }
+  .hosted .order { margin-block: 10px 6px; }
+  .hosted .scope { height: 55px; }
+}
+@media (max-width: 520px) {
+  .hosted.app { padding: 8px; }
+  .hosted .pedal-inner { padding: 12px; }
+  .hosted .rack-monitor { grid-template-columns: 1fr; gap: 8px; }
+}

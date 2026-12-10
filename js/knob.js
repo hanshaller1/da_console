@@ -52,6 +52,7 @@ export class Knob {
     };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
     el.addEventListener('wheel', (e) => {
       e.preventDefault();
       onGrab && onGrab();
@@ -65,6 +66,10 @@ export class Knob {
       if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { this.input(this.value - step); e.preventDefault(); e.stopPropagation(); }
     });
     el.addEventListener('dblclick', () => onReset && onReset());
+  }
+
+  dispose() {
+    clearTimeout(this.wheelT);
   }
 
   input(v) {

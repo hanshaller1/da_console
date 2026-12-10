@@ -10,7 +10,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const out = process.argv[2] || path.join(root, 'dist/chroma-console.html');
 const artifact = process.argv.includes('--artifact');
 
-const order = ['meta', 'knob', 'gesture', 'presets', 'engine', 'main'];
+const order = ['meta', 'knob', 'rack', 'gesture', 'presets', 'engine', 'main'];
 let js = 'const __m = {};\n';
 for (const name of order) {
   let src = read(`js/${name}.js`);

@@ -967,8 +967,10 @@ const isModIndex = (m) => Number.isInteger(m) && m >= 0 && m < 4;
 const isOrder = (o) => Array.isArray(o) && o.length === 4 && [0, 1, 2, 3].every((k) => o.indexOf(k) >= 0);
 
 class ChromaProcessor extends AudioWorkletProcessor {
-  constructor() {
+  constructor({ processorOptions } = {}) {
     super();
+    this.hosted = !!processorOptions?.hosted;
+    this.wet = this.hosted && !!processorOptions?.wet;
     this.P = Object.assign({}, DEFAULTS);
     this.S = Object.assign({}, DEFAULTS);
     this.mods = makeModules();
@@ -979,15 +981,43 @@ class ChromaProcessor extends AudioWorkletProcessor {
     this.order = [0, 1, 2, 3];
     this.inGain = 1;
     this.bypass = false; this.byG = 1;
-    this.cap = new Capture(); this.capPre = false;
+    this.cap = this.hosted ? null : new Capture(); this.capPre = false;
     this.L = new Float32Array(128); this.R = new Float32Array(128);
     this.dL = new Float32Array(128); this.dR = new Float32Array(128);
     this.meterCnt = 0; this.pkIn = 0; this.pkOut = 0;
+    if (this.hosted) this.applyPatch(processorOptions.init, true);
     this.port.onmessage = (e) => this.msg(e.data);
   }
 
+  // Slot values are available in the constructor, before any render blocks.
+  applyPatch(patch, snap = false) {
+    if (!patch) return;
+    if (patch.params) this.msg({ type: "params", data: patch.params });
+    for (const [module, effect] of Object.entries(patch.effects ?? {})) {
+      if (snap) this.mods[module].sel = effect;
+      else this.msg({ type: "select", module: Number(module), effect });
+    }
+    for (const [module, bypassed] of Object.entries(patch.bypassed ?? {})) {
+      const mod = this.mods[module];
+      mod.bypassed = bypassed;
+      if (snap) mod.byG = bypassed ? 0 : 1;
+    }
+    if (patch.order) this.msg({ type: "order", order: patch.order });
+    if (snap) Object.assign(this.S, this.P);
+  }
+
   msg(m) {
-    if (!m || typeof m !== 'object') return;
+    if (!m || typeof m !== "object") return;
+    if (this.hosted) {
+      if (m.type === "state") { this.applyPatch(m.patch); return; }
+      if (m.type === "monitor") { this.monitoring = !!m.enabled; return; }
+      if (m.type === "dispose") {
+        this.disposed = true;
+        this.port.onmessage = null;
+        this.port.close();
+        return;
+      }
+    }
     switch (m.type) {
       case 'params': {
         // only known, finite values: a single NaN in the smoothed parameter
@@ -1011,6 +1041,7 @@ class ChromaProcessor extends AudioWorkletProcessor {
       case 'inputGain': if (typeof m.value === 'number' && m.value > 0 && m.value <= 16) this.inGain = m.value; break;
       case 'captureRoute': this.capPre = !!m.pre; break;
       case 'capture':
+        if (!this.cap) break;
         if (m.action === 'rec') this.cap.rec();
         else if (m.action === 'play') this.cap.play();
         else if (m.action === 'stop') this.cap.stop();
@@ -1019,6 +1050,7 @@ class ChromaProcessor extends AudioWorkletProcessor {
   }
 
   process(inputs, outputs) {
+    if (this.disposed) return false;
     const out = outputs[0];
     if (!out || !out[0]) return true;
     const n = out[0].length;
@@ -1051,12 +1083,12 @@ class ChromaProcessor extends AudioWorkletProcessor {
     }
     this.pkIn = pkIn;
 
-    if (this.capPre) { this.cap.write(L, R, n); this.cap.add(L, R, n); }
+    if (this.capPre) { this.cap?.write(L, R, n); this.cap?.add(L, R, n); }
     for (let k = 0; k < 4; k++) {
       const m = this.order[k];
       this.mods[m].process(L, R, n, params[m]);
     }
-    if (!this.capPre) { this.cap.write(L, R, n); this.cap.add(L, R, n); }
+    if (!this.capPre) { this.cap?.write(L, R, n); this.cap?.add(L, R, n); }
 
     const mixA = S.mix * Math.PI * 0.5;
     const wetG = Math.sin(mixA), dryG = Math.cos(mixA);
@@ -1066,14 +1098,15 @@ class ChromaProcessor extends AudioWorkletProcessor {
     let pkOut = this.pkOut, broken = false;
     for (let i = 0; i < n; i++) {
       this.byG += clamp(byT - this.byG, -byStep, byStep);
-      let yl = (dL[i] * g * dryG + L[i] * wetG) * outG;
-      let yr = (dR[i] * g * dryG + R[i] * wetG) * outG;
+      // The dry channel already reaches the master outside this send.
+      let yl = (this.wet ? L[i] - dL[i] : dL[i] * g * dryG + L[i] * wetG) * outG;
+      let yr = (this.wet ? R[i] - dR[i] : dR[i] * g * dryG + R[i] * wetG) * outG;
       yl = dL[i] + (yl - dL[i]) * this.byG;
       yr = dR[i] + (yr - dR[i]) * this.byG;
       // safety limiter above -3 dBFS
       const al = Math.abs(yl), ar = Math.abs(yr);
-      if (al > 0.7) yl = Math.sign(yl) * (0.7 + 0.29 * softclip((al - 0.7) / 0.29));
-      if (ar > 0.7) yr = Math.sign(yr) * (0.7 + 0.29 * softclip((ar - 0.7) / 0.29));
+      if (!this.hosted && al > 0.7) yl = Math.sign(yl) * (0.7 + 0.29 * softclip((al - 0.7) / 0.29));
+      if (!this.hosted && ar > 0.7) yr = Math.sign(yr) * (0.7 + 0.29 * softclip((ar - 0.7) / 0.29));
       if (!(yl === yl)) { yl = 0; broken = true; } // NaN guard
       if (!(yr === yr)) { yr = 0; broken = true; }
       ol[i] = yl; if (or !== ol) or[i] = yr;
@@ -1085,9 +1118,9 @@ class ChromaProcessor extends AudioWorkletProcessor {
     if (++this.meterCnt >= 12) {
       this.meterCnt = 0;
       const cap = this.cap;
-      this.port.postMessage({
+      if (!this.hosted || this.monitoring) this.port.postMessage({
         type: 'meter', in: this.pkIn, out: this.pkOut,
-        cap: { state: cap.state, len: cap.len / SR, pos: cap.state === 'play' ? cap.pos / Math.max(1, cap.len) : 0, short: cap.short },
+        cap: cap ? { state: cap.state, len: cap.len / SR, pos: cap.state === 'play' ? cap.pos / Math.max(1, cap.len) : 0, short: cap.short } : undefined,
       });
       this.pkIn = 0; this.pkOut = 0;
     }
@@ -1107,7 +1140,7 @@ class ChromaProcessor extends AudioWorkletProcessor {
       nm.byG = m.bypassed ? 0 : 1;
     });
     Object.assign(this.S, this.P);
-    this.cap.clear();
+    this.cap?.clear();
   }
 }
 

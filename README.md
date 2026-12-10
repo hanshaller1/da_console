@@ -14,6 +14,16 @@ python3 -m http.server 8000
 
 Oder per GitHub Pages: *Settings → Pages → Deploy from a branch → `main` / root*.
 
+## Als Plugin in PHASE
+
+`npm run build:plugin` erzeugt die eigenständige Datei `phasefx/da-console.phasefx.js`. Die eingecheckte Datei lässt sich in PHASE unter **Studio-Einstellungen → Effekt-Plugins** direkt aus dem Ordner `phasefx` laden.
+
+In **Master FX → Send 1** oder **Send 2** den Effekt **DA CONSOLE** wählen und den Send vom Track aus speisen. Character, Movement, Diffusion und Texture haben im PHASE-Panel je einen Ein/Aus-Schalter und ein Menü mit fünf Modi. Ein Modus lässt sich auch bei ausgeschaltetem Modul vorwählen. **Return** bestimmt den Pegel des Effektanteils. Das Direktsignal läuft über die PHASE-Hauptspur.
+
+Mit **Öffnen** erscheint das Pedal. Kurzes Drücken eines Modultasters wählt den nächsten Modus und aktiviert das Modul. Rund 550 ms halten schaltet es an oder aus. Das geht auch mit **1–4**. **Shift** schaltet die Zweitbelegung der acht Drehregler ein. Der Send hält Mix auf 100 %. Der Output-Regler bleibt über Shift bedienbar. Unter **FX Setup** die vier Module in Signalreihenfolge wählen. PHASE speichert die Klangwerte und die Reihenfolge pro Send im Projekt. Die zehn Werkspresets stehen oben im Dialog.
+
+Plugin und Webapp verwenden denselben Effektkern in `worklet/chroma-processor.js`. Die Webapp bietet ihre Audioquellen, Capture, Gesture und Benutzer-Preset-Bänke. PHASE übernimmt Routing, Ausgangsbegrenzung und WAV-Export und berücksichtigt bis zu 60 Sekunden Ausklang je Instanz.
+
 ## Was nachgebaut ist
 
 | Pedal | Web-App |
