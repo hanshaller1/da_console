@@ -102,6 +102,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pedal.shift .klabel .s { color: #fff; font-weight: 700; }
 
 .mod { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 4px; }
+.mod-name { display: inline-flex; align-items: center; gap: 5px; }
+.mod-name::before { content: attr(data-pos); display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--fx); color: #0b0c14; font-size: 10px; font-weight: 700; letter-spacing: 0; }
 .modbtn {
   position: relative; width: clamp(40px, 5.2vw, 56px); height: clamp(40px, 5.2vw, 56px); border-radius: 50%;
   border: 0; padding: 0; touch-action: none;
