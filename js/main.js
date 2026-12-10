@@ -162,8 +162,6 @@ function render() {
   $$('.col').forEach((col, m) => {
     const fx = MODULES[m].effects[state.effects[m]];
     col.style.setProperty('--fx', fx.color);
-    // columns stay put (fixed knob layout); the badge shows the chain position
-    $('.mod-name', col).dataset.pos = state.order.indexOf(m) + 1;
     col.classList.toggle('off', state.bypassed[m]);
     $('.mod-fx', col).textContent = fx.name;
     $$('.dots i', col).forEach((d, i) => d.classList.toggle('on', i === state.effects[m]));
@@ -171,6 +169,12 @@ function render() {
     const pick = state.setup ? state.setup.indexOf(m) : -1;
     btn.dataset.pick = pick >= 0 ? pick + 1 : '';
   });
+
+  const order = $('#order');
+  order.innerHTML = state.order.map((m, i) => {
+    const fx = MODULES[m].effects[state.effects[m]];
+    return `${i ? '<span class="arrow">→</span>' : ''}<span class="chip${state.bypassed[m] ? ' off' : ''}" style="--fx:${fx.color}">${MODULES[m].name.slice(0, 4)} · ${fx.name}</span>`;
+  }).join('');
 
   $$('#sources button').forEach((b) => b.classList.toggle('on', b.dataset.src === state.source));
   $$('#calib button').forEach((b) => b.classList.toggle('on', +b.dataset.level === state.calibration));

@@ -70,7 +70,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mode.on { color: #0b0c14; background: var(--accent); border-color: var(--accent); box-shadow: 0 0 12px var(--accent); }
 .mode.rec { background: var(--red); border-color: var(--red); box-shadow: 0 0 12px var(--red); animation: blink 0.8s steps(2) infinite; }
 
-.columns { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(6px, 1.8vw, 22px); margin-bottom: clamp(18px, 3vw, 36px); }
+.columns { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(6px, 1.8vw, 22px); }
 .col { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.4vw, 16px); --fx: #fff; }
 .kslot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 
@@ -102,8 +102,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pedal.shift .klabel .s { color: #fff; font-weight: 700; }
 
 .mod { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 4px; }
-.mod-name { display: inline-flex; align-items: center; gap: 5px; }
-.mod-name::before { content: attr(data-pos); display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--fx); color: #0b0c14; font-size: 10px; font-weight: 700; letter-spacing: 0; }
 .modbtn {
   position: relative; width: clamp(40px, 5.2vw, 56px); height: clamp(40px, 5.2vw, 56px); border-radius: 50%;
   border: 0; padding: 0; touch-action: none;
@@ -130,6 +128,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .dots i { width: 6px; height: 6px; border-radius: 50%; background: #ffffff26; }
 .dots i.on { background: var(--fx); box-shadow: 0 0 6px var(--fx); }
 
+.order {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+  margin: clamp(12px, 2vw, 22px) 0 clamp(8px, 1.4vw, 16px);
+  font-size: 11px; letter-spacing: 0.06em;
+}
+.order .chip { padding: 3px 9px; border-radius: 99px; background: #0007; border: 1px solid var(--fx); color: #fff; white-space: nowrap; }
+.order .chip.off { opacity: 0.4; }
+.order .arrow { color: #ffffff70; }
 
 .feet { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(10px, 3vw, 40px); padding: 0 clamp(0px, 3vw, 40px); }
 /* the footswitch ring is a 6px box-shadow outside the button, so the gap has to clear it */
@@ -225,6 +231,7 @@ kbd { font-family: ui-monospace, Menlo, monospace; font-size: 11px; background: 
 @media (max-width: 560px) {
   .feet { grid-template-columns: auto 1fr auto; gap: 10px; }
   .meters { max-width: 140px; }
+  .order { font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
